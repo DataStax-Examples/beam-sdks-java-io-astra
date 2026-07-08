@@ -130,10 +130,9 @@ class ReadFn<T> extends DoFn<Read<T>, T> {
           }
         }
       }
-    } catch(SyntaxError se) {
-        // The last token is not a valid token, so we need to wrap around
-        // mismatched input 'AND' expecting EOF (...(person_name) from beam.scientist [AND]...)
-        LOG.debug("SyntaxError : {}", se.getMessage());
+    } catch (SyntaxError se) {
+        LOG.error("CQL SyntaxError on range read — this should not happen after query fix: {}", se.getMessage());
+        throw new IllegalStateException("CQL SyntaxError caused data loss: " + se.getMessage(), se);
     } catch (Exception ex) {
         LOG.error("Cannot process read operation against Cassandra", ex);
         throw new IllegalStateException("Cannot process read operation against Cassandra", ex);
@@ -182,14 +181,15 @@ class ReadFn<T> extends DoFn<Read<T>, T> {
   }
 
   private static String buildInitialQuery(Read<?> spec, Boolean hasRingRange) {
-    String query = null;
-    query = (spec.query() == null)
-        ? String.format("SELECT * FROM %s.%s", spec.keyspace().get(), spec.table().get())
-            + " WHERE "
-        : spec.query().get()
-            + (hasRingRange
-                ? spec.query().get().toUpperCase().contains("WHERE") ? " AND " : " WHERE "
-                : "");
-    return query;
+    if (spec.query() != null) {
+      String userQuery = spec.query().get();
+      if (hasRingRange) {
+        return userQuery + (userQuery.toUpperCase().contains("WHERE") ? " AND " : " WHERE ");
+      }
+      return userQuery;
+    }
+    // No user query — table scan
+    String base = String.format("SELECT * FROM %s.%s", spec.keyspace().get(), spec.table().get());
+    return hasRingRange ? base + " WHERE " : base;
   }
 }
