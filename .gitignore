@@ -13,6 +13,7 @@ application.yml
 .settings
 .springBeans
 .sts4-cache
+.bob
 
 ### IntelliJ IDEA ###
 .idea

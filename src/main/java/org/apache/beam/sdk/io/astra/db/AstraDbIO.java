@@ -27,6 +27,7 @@ import org.apache.beam.sdk.coders.SerializableCoder;
 import org.apache.beam.sdk.io.astra.db.mapping.AstraDbMapper;
 import org.apache.beam.sdk.io.astra.db.transforms.split.AstraSplitFn;
 import org.apache.beam.sdk.io.astra.db.transforms.split.RingRange;
+import org.apache.beam.sdk.io.astra.db.utils.RateLimiter;
 import org.apache.beam.sdk.options.PipelineOptions;
 import org.apache.beam.sdk.options.ValueProvider;
 import org.apache.beam.sdk.transforms.Create;
@@ -158,6 +159,8 @@ public class AstraDbIO {
     abstract @Nullable SerializableFunction<CqlSession, AstraDbMapper<T>> mapperFactoryFn();
 
     abstract  @Nullable ValueProvider<List<RingRange>> ringRanges();
+    
+    abstract @Nullable RateLimiter rateLimiter();
 
     abstract Builder<T> builder();
 
@@ -386,6 +389,31 @@ public class AstraDbIO {
     }
 
     /**
+     * Specify a rate limiter to control the rate of read operations.
+     * 
+     * <p>Rate limiting is applied per DoFn instance. Users should estimate and configure
+     * limits based on expected parallelism. For example, if you expect 10 parallel workers
+     * and want a total rate of 4096 ops/sec, configure each worker with 409.6 ops/sec.
+     * 
+     * <p>Example:
+     * <pre>{@code
+     * // Limit to 4096 operations per second per worker
+     * RateLimiter rateLimiter = SimpleRateLimiter.create(4096.0);
+     * 
+     * AstraDbIO.<MyEntity>read()
+     *     .withRateLimiter(rateLimiter)
+     *     // ... other configuration
+     * }</pre>
+     *
+     * @param rateLimiter the rate limiter to use
+     * @return current {@link Read} builder
+     */
+    public Read<T> withRateLimiter(RateLimiter rateLimiter) {
+      checkArgument(rateLimiter != null, "rateLimiter cannot be null");
+      return builder().setRateLimiter(rateLimiter).build();
+    }
+
+    /**
      * Read function to start pipeline.
      * @param input
      *    starter for the pipeline
@@ -433,6 +461,8 @@ public class AstraDbIO {
       abstract Builder<T> setToken(ValueProvider<String> token);
 
       abstract Builder<T> setKeyspace(ValueProvider<String> keyspace);
+      
+      abstract Builder<T> setRateLimiter(RateLimiter rateLimiter);
 
       abstract Builder<T> setTable(ValueProvider<String> table);
 
@@ -499,6 +529,8 @@ public class AstraDbIO {
     abstract MutationType mutationType();
 
     abstract @Nullable SerializableFunction<CqlSession, AstraDbMapper<T>> mapperFactoryFn();
+    
+    abstract @Nullable RateLimiter rateLimiter();
 
     abstract Builder<T> builder();
 
@@ -629,6 +661,31 @@ public class AstraDbIO {
       return builder().setMapperFactoryFn(mapperFactoryFn).build();
     }
 
+    /**
+     * Specify a rate limiter to control the rate of write/delete operations.
+     * 
+     * <p>Rate limiting is applied per DoFn instance. Users should estimate and configure
+     * limits based on expected parallelism. For example, if you expect 10 parallel workers
+     * and want a total rate of 4096 ops/sec, configure each worker with 409.6 ops/sec.
+     * 
+     * <p>Example:
+     * <pre>{@code
+     * // Limit to 4096 operations per second per worker
+     * RateLimiter rateLimiter = SimpleRateLimiter.create(4096.0);
+     * 
+     * AstraDbIO.<MyEntity>write()
+     *     .withRateLimiter(rateLimiter)
+     *     // ... other configuration
+     * }</pre>
+     *
+     * @param rateLimiter the rate limiter to use
+     * @return current {@link Write} builder
+     */
+    public Write<T> withRateLimiter(RateLimiter rateLimiter) {
+      checkArgument(rateLimiter != null, "rateLimiter cannot be null");
+      return builder().setRateLimiter(rateLimiter).build();
+    }
+
     @Override
     public void validate(PipelineOptions pipelineOptions) {
 
@@ -689,6 +746,8 @@ public class AstraDbIO {
       abstract Builder<T> setMutationType(MutationType mutationType);
 
       abstract Builder<T> setMapperFactoryFn(SerializableFunction<CqlSession, AstraDbMapper<T>> mapperFactoryFn);
+      
+      abstract Builder<T> setRateLimiter(RateLimiter rateLimiter);
 
       abstract Optional<SerializableFunction<CqlSession, AstraDbMapper<T>>> mapperFactoryFn();
 
@@ -715,6 +774,10 @@ public class AstraDbIO {
 
     @ProcessElement
     public void processElement(ProcessContext c) throws ExecutionException, InterruptedException {
+      // Apply rate limiting if configured
+      if (spec.rateLimiter() != null) {
+        spec.rateLimiter().acquire();
+      }
       writer.mutate(c.element());
     }
 
@@ -744,6 +807,10 @@ public class AstraDbIO {
 
     @ProcessElement
     public void processElement(ProcessContext c) throws ExecutionException, InterruptedException {
+      // Apply rate limiting if configured
+      if (spec.rateLimiter() != null) {
+        spec.rateLimiter().acquire();
+      }
       deleter.mutate(c.element());
     }
 

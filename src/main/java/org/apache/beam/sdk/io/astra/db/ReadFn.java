@@ -80,6 +80,11 @@ class ReadFn<T> extends DoFn<Read<T>, T> {
   @ProcessElement
   public void processElement(@Element Read<T> read, OutputReceiver<T> receiver) {
     try {
+      // Apply rate limiting if configured
+      if (read.rateLimiter() != null) {
+        read.rateLimiter().acquire();
+      }
+      
       if (read.ringRanges() != null) {
         LOG.debug("Read Table '{}.{}' ({} range)", read.keyspace().get(), read.table().get(), read.ringRanges().get().size());
       } else {
