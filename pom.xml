@@ -40,6 +40,7 @@
     <version.maven.plugin.shade>3.4.1</version.maven.plugin.shade>
     <version.maven.plugin.source>3.4.0</version.maven.plugin.source>
     <version.maven.plugin.surefire>3.5.1</version.maven.plugin.surefire>
+    <version.maven.plugin.central>0.9.0</version.maven.plugin.central>
   </properties>
 
   <dependencies>
@@ -167,6 +168,7 @@
       </plugin>
 
       <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-source-plugin</artifactId>
         <version>${version.maven.plugin.source}</version>
         <executions>
@@ -175,6 +177,9 @@
             <goals>
               <goal>jar-no-fork</goal>
             </goals>
+            <configuration>
+              <classifier>sources</classifier>
+            </configuration>
           </execution>
         </executions>
       </plugin>
@@ -220,7 +225,8 @@
         <version>${version.maven.plugin.dependency}</version>
       </plugin>
 
-      <plugin>
+ <!-- 2026-07-09 ossrh is no more -->
+      <!--     <plugin>
         <groupId>org.sonatype.plugins</groupId>
         <artifactId>nexus-staging-maven-plugin</artifactId>
         <version>${version.maven.plugin.nexus}</version>
@@ -231,12 +237,31 @@
           <autoReleaseAfterClose>false</autoReleaseAfterClose>
           <skipLocalStaging>true</skipLocalStaging>
         </configuration>
+      </plugin>-->
+
+      <plugin>
+        <groupId>org.sonatype.central</groupId>
+        <artifactId>central-publishing-maven-plugin</artifactId>
+        <version>${version.maven.plugin.central}</version>
+        <extensions>true</extensions>
+        <configuration>
+          <publishingServerId>central</publishingServerId>
+        </configuration>
       </plugin>
 
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-gpg-plugin</artifactId>
         <version>${version.maven.plugin.gpg}</version>
+        <executions>
+          <execution>
+            <id>sign-artifacts</id>
+            <phase>verify</phase>
+            <goals>
+              <goal>sign</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
 
       <plugin>
