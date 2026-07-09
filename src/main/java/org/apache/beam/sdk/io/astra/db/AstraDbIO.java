@@ -119,13 +119,19 @@ public class AstraDbIO {
   /**
    * A {@link PTransform} to read data from Apache Cassandra.
    * See {@link AstraDbIO} for more information on usage and configuration.
-   * @param <T>
-   *    Current type of values
+   * 
+   * <p>This class uses AutoValue for implementation. Use the builder pattern
+   * via the various {@code with*()} methods to configure the read operation.
+   * 
+   * @param <T> The type of entities to read from the database
    */
   @AutoValue
   @AutoValue.CopyAnnotations
   @SuppressWarnings({"rawtypes"})
   public abstract static class Read<T> extends PTransform<PBegin, PCollection<T>> {
+    
+    /** Constructor for AutoValue. Use builder methods to create instances. */
+    Read() {}
 
     abstract @Nullable ValueProvider<String> token();
 
@@ -395,6 +401,18 @@ public class AstraDbIO {
       checkArgument(coder() != null, "withCoder() is required");
       checkArgument(secureConnectBundle() != null,"secure connect bundle is required");
       checkArgument(mapperFactoryFn() != null, "withMapperFactoryFn() is required");
+      
+      // Validate that queries contain WHERE clause for filtering
+      if (query() != null && query().isAccessible()) {
+        String queryStr = query().get().toLowerCase().trim();
+        if (!queryStr.contains("where")) {
+          throw new IllegalArgumentException(
+              "withQuery() requires a WHERE clause for filtering. " +
+              "For unfiltered table scans, use withTable() instead of withQuery(). " +
+              "The framework will automatically handle token range splitting for efficient parallel reads.");
+        }
+      }
+      
       return input
               .apply(Create.of(this))
               .apply("Create Splits", ParDo.of(new AstraSplitFn<T>()))
@@ -402,6 +420,11 @@ public class AstraDbIO {
               .apply("ReadAll", AstraDbIO.<T>readAll().withCoder(coder()));
     }
 
+    /**
+     * Builder for {@link Read}.
+     *
+     * @param <T> The type of entities to read
+     */
     @AutoValue.Builder
     abstract static class Builder<T> {
 
@@ -451,11 +474,19 @@ public class AstraDbIO {
   /**
    * A {@link PTransform} to mutate into Apache Cassandra. See {@link AstraDbIO} for details on
    * usage and configuration.
+   * 
+   * <p>This class uses AutoValue for implementation. Use the builder pattern
+   * via the various {@code with*()} methods to configure the write operation.
+   * 
+   * @param <T> The type of entities to write to the database
    */
   @AutoValue
   @AutoValue.CopyAnnotations
   @SuppressWarnings({"rawtypes"})
   public abstract static class Write<T> extends PTransform<PCollection<T>, PDone> {
+    
+    /** Constructor for AutoValue. Use builder methods to create instances. */
+    Write() {}
 
     abstract @Nullable ValueProvider<String> token();
 
@@ -637,6 +668,11 @@ public class AstraDbIO {
           : mutationType().name().toLowerCase();
     }
 
+    /**
+     * Builder for {@link Write}.
+     *
+     * @param <T> The type of entities to write
+     */
     @AutoValue.Builder
     abstract static class Builder<T> {
 
@@ -816,9 +852,22 @@ public class AstraDbIO {
   /**
    * A {@link PTransform} to read data from Apache Cassandra. See {@link AstraDbIO} for more
    * information on usage and configuration.
+   * 
+   * <p>This class uses AutoValue for implementation. Use the builder pattern
+   * via the various {@code with*()} methods to configure the read operation.
+   * 
+   * @param <T> The type of entities to read from the database
    */
   @AutoValue
   public abstract static class ReadAll<T> extends PTransform<PCollection<Read<T>>, PCollection<T>> {
+    
+    /** Constructor for AutoValue. Use builder methods to create instances. */
+    ReadAll() {}
+    /**
+     * Builder for {@link ReadAll}.
+     *
+     * @param <T> The type of entities to read
+     */
     @AutoValue.Builder
     abstract static class Builder<T> {
 

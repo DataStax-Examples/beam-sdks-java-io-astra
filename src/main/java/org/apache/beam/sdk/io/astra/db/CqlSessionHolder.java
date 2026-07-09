@@ -51,8 +51,18 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Hold singletons for Astra connections.
+ * This class manages CQL session instances, caching them to avoid
+ * creating multiple connections to the same Astra database.
  */
 public class CqlSessionHolder {
+
+  /**
+   * Private constructor to prevent instantiation.
+   * This is a utility class with only static methods.
+   */
+  private CqlSessionHolder() {
+    throw new UnsupportedOperationException("Utility class");
+  }
 
   /** Logger. */
   private static final Logger LOG = LoggerFactory.getLogger(CqlSessionHolder.class);

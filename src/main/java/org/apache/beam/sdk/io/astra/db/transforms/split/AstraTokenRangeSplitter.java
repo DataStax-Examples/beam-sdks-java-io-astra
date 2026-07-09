@@ -46,9 +46,17 @@ import static java.math.BigInteger.ONE;
 import static java.math.BigInteger.ZERO;
 
 /**
- * Splitter for the Token Range
+ * Splitter for the Token Range.
+ * Implements token range splitting functionality for Astra databases,
+ * dividing token ranges into smaller chunks for parallel processing.
  */
 public class AstraTokenRangeSplitter implements TokenRangeSplitter {
+
+  /**
+   * Default constructor.
+   */
+  public AstraTokenRangeSplitter() {
+  }
 
   /**
    * Split Operation.

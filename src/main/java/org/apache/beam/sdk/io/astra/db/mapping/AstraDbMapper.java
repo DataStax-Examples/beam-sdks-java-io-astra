@@ -48,6 +48,8 @@ import java.util.concurrent.CompletionStage;
 
 /**
  * Map Cassandra entities to Java objects.
+ * 
+ * @param <T> The type of entity to map
  */
 public interface AstraDbMapper<T> {
 

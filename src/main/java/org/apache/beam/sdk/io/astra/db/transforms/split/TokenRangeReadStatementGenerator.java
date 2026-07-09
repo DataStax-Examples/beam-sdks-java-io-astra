@@ -59,6 +59,8 @@ public class TokenRangeReadStatementGenerator {
   private final TokenMap tokenMap;
 
   /**
+   * Creates a new token range read statement generator.
+   * 
    * @param table The table (or materialized view) to scan.
    * @param metadata The cluster metadata to use.
    */

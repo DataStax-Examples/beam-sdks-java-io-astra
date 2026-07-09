@@ -44,13 +44,22 @@ import java.math.BigInteger;
 import java.util.Set;
 
 /**
- * Produce Token Ranges on Mumur3 (used in AStra)
+ * Produce Token Ranges on Murmur3 (used in Astra).
+ * This factory extends the Cassandra Murmur3TokenFactory to provide
+ * token range functionality specific to Astra databases.
  */
 public class AstraTokenFactory extends Murmur3TokenFactory {
 
   /** Total number of tokens in the ring. */
   public static final BigInteger TOTAL_TOKEN_COUNT =
           BigInteger.valueOf(Long.MAX_VALUE).subtract(BigInteger.valueOf(Long.MIN_VALUE));
+
+  /**
+   * Default constructor.
+   */
+  public AstraTokenFactory() {
+    super();
+  }
 
   /**
    * Get total number of token for the ring.

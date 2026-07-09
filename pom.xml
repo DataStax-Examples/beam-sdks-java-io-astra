@@ -7,7 +7,7 @@
   <name>Beam SDK for Astra</name>
   <packaging>jar</packaging>
   <version>4.18.2-SNAPSHOT</version>
-  <url>https://github.com/clun/beam-sdks-java-io-astra</url>
+  <url>https://github.com/DataStax-Examples/beam-sdks-java-io-astra</url>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -18,27 +18,27 @@
     <beam.version>2.60.0</beam.version>
     <!-- Astra -->
     <astra-sdk.version>1.2.9</astra-sdk.version>
-    <cassandra-driver4x.version>4.18.1</cassandra-driver4x.version>
+    <cassandra-driver4x.version>4.19.3</cassandra-driver4x.version>
     <!-- Third Parties -->
-    <slf4j.version>2.0.16</slf4j.version>
-    <logback.version>1.5.11</logback.version>
-    <auto-value.version>1.11.0</auto-value.version>
+    <slf4j.version>2.0.18</slf4j.version>
+    <logback.version>1.5.38</logback.version>
+    <auto-value.version>1.11.1</auto-value.version>
     <junit.version>4.13.2</junit.version>
     <hamcrest.version>2.2</hamcrest.version>
     <!-- Maven -->
-    <version.maven.plugin.compiler>3.13.0</version.maven.plugin.compiler>
-    <version.maven.plugin.dependency>3.8.0</version.maven.plugin.dependency>
-    <version.maven.plugin.enforcer>3.5.0</version.maven.plugin.enforcer>
+    <version.maven.plugin.compiler>3.15.0</version.maven.plugin.compiler>
+    <version.maven.plugin.dependency>3.11.0</version.maven.plugin.dependency>
+    <version.maven.plugin.enforcer>3.6.3</version.maven.plugin.enforcer>
     <version.maven.plugin.exec>1.6.0</version.maven.plugin.exec>
-    <version.maven.plugin.gpg>3.2.7</version.maven.plugin.gpg>
-    <version.maven.plugin.jar>3.4.2</version.maven.plugin.jar>
-    <version.maven.plugin.javadoc>3.10.1</version.maven.plugin.javadoc>
-    <version.maven.plugin.license>2.4.0</version.maven.plugin.license>
+    <version.maven.plugin.gpg>3.2.8</version.maven.plugin.gpg>
+    <version.maven.plugin.jar>3.5.0</version.maven.plugin.jar>
+    <version.maven.plugin.javadoc>3.12.0</version.maven.plugin.javadoc>
+    <version.maven.plugin.license>2.7.1</version.maven.plugin.license>
     <version.maven.plugin.nexus>1.7.0</version.maven.plugin.nexus>
-    <version.maven.plugin.release>3.1.1</version.maven.plugin.release>
-    <version.maven.plugin.resources>3.3.1</version.maven.plugin.resources>
+    <version.maven.plugin.release>3.3.1</version.maven.plugin.release>
+    <version.maven.plugin.resources>3.5.0</version.maven.plugin.resources>
     <version.maven.plugin.shade>3.4.1</version.maven.plugin.shade>
-    <version.maven.plugin.source>3.3.1</version.maven.plugin.source>
+    <version.maven.plugin.source>3.4.0</version.maven.plugin.source>
     <version.maven.plugin.surefire>3.5.1</version.maven.plugin.surefire>
   </properties>
 

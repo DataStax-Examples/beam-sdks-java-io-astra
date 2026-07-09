@@ -26,6 +26,8 @@ import org.apache.beam.sdk.transforms.DoFn;
 
 /**
  * DoFn to execute a Query
+ * 
+ * @param <T> The type of output elements
  */
 public abstract class ExecuteCqlFn<T> extends DoFn<String, Row> {
 

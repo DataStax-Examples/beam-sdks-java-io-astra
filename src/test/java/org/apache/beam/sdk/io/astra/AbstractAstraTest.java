@@ -4,6 +4,7 @@ import com.datastax.oss.driver.api.core.CqlSession;
 import com.dtsx.astra.sdk.AstraOpsClient;
 import com.dtsx.astra.sdk.db.AstraDBOpsClient;
 import com.dtsx.astra.sdk.db.DbOpsClient;
+import com.dtsx.astra.sdk.db.domain.CloudProviderType;
 import com.dtsx.astra.sdk.db.domain.DatabaseCreationBuilder;
 import com.dtsx.astra.sdk.db.domain.DatabaseCreationRequest;
 import com.dtsx.astra.sdk.db.domain.DatabaseStatusType;
@@ -28,7 +29,7 @@ public abstract class AbstractAstraTest {
     protected static final Logger LOGGER = LoggerFactory.getLogger(AbstractAstraTest.class);
 
     /** Test Constants. */
-    public static final String TEST_REGION = "us-east1";
+    public static final String TEST_REGION = "us-east-2";
 
     /**
      * Hold reference to token
@@ -120,8 +121,8 @@ public abstract class AbstractAstraTest {
      *      Cassandra cluster
      */
     protected static CqlSession getCqlSession(String dbName, String keyspace) {
-        System.out.println(getSecureConnectBundlePath(dbName, keyspace));
         if (cqlSession == null || cqlSession.isClosed()) {
+            LOGGER.info("Secure Connect bundle downloaded in {}", getSecureConnectBundlePath(dbName, keyspace));
             cqlSession = CqlSession.builder()
                     .withCloudSecureConnectBundle(getSecureConnectBundlePath(dbName, keyspace))
                     .withAuthCredentials("token", getToken())
@@ -162,12 +163,13 @@ public abstract class AbstractAstraTest {
     protected static DbOpsClient createDbAndProvideClient(String dbName, String keyspace, boolean vector)
     throws InterruptedException {
         if (dbOpsClient == null) {
-            if (!getAstraDbOpsClient().databaseByName(dbName).find().isPresent()) {
+            if (getAstraDbOpsClient().findByName(dbName).findAny().isEmpty()) {
                 LOGGER.info("Create DB  {} as not existing ", dbName);
                 DatabaseCreationBuilder dbcb = DatabaseCreationRequest
                         .builder()
                         .name(dbName)
                         .keyspace(keyspace)
+                        .cloudProvider(CloudProviderType.AWS)
                         .cloudRegion(TEST_REGION);
                 if (vector) {
                     dbcb.withVector();

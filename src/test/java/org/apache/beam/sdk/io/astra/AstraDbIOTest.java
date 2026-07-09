@@ -79,7 +79,8 @@ public class AstraDbIOTest extends AbstractAstraTest implements Serializable {
     public transient TestPipeline pipelineDelete = TestPipeline.create();
 
     @BeforeClass
-    public static void beforeClass() {
+    public static void beforeClass() throws InterruptedException {
+        createDbAndProvideClient(TEST_DB, TEST_KEYSPACE, true);
         cqlSession = getCqlSession(TEST_DB, TEST_KEYSPACE);
         createTables();
         insertScientist(SCIENTISTS_COUNT.intValue());
@@ -262,8 +263,18 @@ public class AstraDbIOTest extends AbstractAstraTest implements Serializable {
 
     @Test
     public void test06ReadWithUnfilteredQuery() throws Exception {
-        String selectAll = String.format( "select * from %s.%s",TEST_KEYSPACE, Scientist.TABLE_NAME);
-        PCollection<Scientist> output = pipeline.apply(readScientistIO(selectAll));
+        // For unfiltered reads, don't use withQuery() - let it do a table scan
+        AstraDbIO.Read<Scientist> readScientistIO = AstraDbIO.<Scientist>read()
+                .withToken(getToken())
+                .withSecureConnectBundle(getSecureBundle())
+                .withKeyspace(TEST_KEYSPACE)
+                .withTable(Scientist.TABLE_NAME)
+                .withMinNumberOfSplits(TEST_SPLIT_COUNT)
+                .withMapperFactoryFn(new ScientistMapperFactoryFn())
+                .withCoder(SerializableCoder.of(Scientist.class))
+                .withEntity(Scientist.class);
+        
+        PCollection<Scientist> output = pipeline.apply(readScientistIO);
         PAssert.thatSingleton(output.apply("Count", Count.globally())).isEqualTo(SCIENTISTS_COUNT);
         PAssert.that(output).satisfies(input -> {
             input.forEach(sci -> assertNotNull(sci.getName()));
@@ -271,6 +282,8 @@ public class AstraDbIOTest extends AbstractAstraTest implements Serializable {
         });
         pipeline.run();
     }
+
+
 
     @Test
     public void test07WriteAndDelete() throws IOException, InterruptedException {
